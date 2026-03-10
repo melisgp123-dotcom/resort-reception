@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resort · Pannello Staff</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1b2a;--bg2:#112233;--bg3:#162840;--bg4:#1c3355;
+  --border:rgba(255,255,255,0.07);
+  --gold:#c8a96e;--gold2:#e8cc96;
+  --sea:#2ec4b6;--sea2:#4dd9cc;
+  --white:#f0ede8;--muted:rgba(240,237,232,0.45);
+  --danger:#e07060;--success:#4ade80;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow:hidden}
+
+/* LOGIN */
+.login-screen{
+  position:fixed;inset:0;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  z-index:100;
+}
+.login-box{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:40px;width:360px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.login-icon{font-size:40px;text-align:center;margin-bottom:16px}
+.login-title{font-family:'Playfair Display',serif;font-size:24px;text-align:center;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:28px}
+.field{margin-bottom:14px}
+.field label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.field input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:11px 14px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:.2s;
+}
+.field input:focus{border-color:var(--sea)}
+.login-btn{
+  width:100%;margin-top:8px;
+  background:linear-gradient(135deg,var(--sea),var(--sea2));
+  border:none;color:var(--bg);padding:13px;border-radius:10px;
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;font-size:15px;
+  transition:.2s;
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(46,196,182,0.3)}
+.login-err{font-size:12px;color:var(--danger);text-align:center;margin-top:10px;display:none}
+
+/* APP */
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.logo-text{font-family:'Playfair Display',serif;font-size:16px;color:var(--white)}
+.logo-text em{color:var(--gold);font-style:italic}
+.tnav-wrap{display:flex;gap:4px}
+.tnav{
+  background:transparent;border:none;color:var(--muted);
+  padding:6px 14px;border-radius:20px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;
+  letter-spacing:.5px;text-transform:uppercase;transition:.2s;
+}
+.tnav:hover{color:var(--white);background:rgba(255,255,255,0.05)}
+.tnav.on{color:var(--gold);background:rgba(200,169,110,0.12)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge{
+  background:rgba(224,112,96,0.15);border:1px solid rgba(224,112,96,0.3);
+  color:var(--danger);border-radius:20px;padding:4px 10px;font-size:12px;
+  display:none;
+}
+.logout-btn{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:5px 12px;border-radius:20px;
+  cursor:pointer;font-size:12px;transition:.2s;
+}
+.logout-btn:hover{color:var(--white);border-color:rgba(255,255,255,0.2)}
+
+/* VIEWS */
+.views{overflow:hidden;height:100%}
+.view{display:none;height:100%;overflow-y:auto;padding:28px;background:var(--bg)}
+.view.on{display:block}
+.page-title{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:24px}
+
+/* DASHBOARD */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px}
+.sc-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.sc-val{font-family:'Playfair Display',serif;font-size:38px}
+.sc-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px}
+.card-title{
+  font-size:14px;font-weight:500;margin-bottom:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.uitem{
+  padding:14px;background:var(--bg3);border-radius:10px;
+  margin-bottom:10px;border-left:3px solid var(--danger);
+}
+.uq{font-size:13px;font-weight:500;margin-bottom:4px}
+.um{font-size:11px;color:var(--muted);margin-bottom:10px}
+.uform{display:flex;gap:8px}
+.uinput{
+  flex:1;background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:8px 12px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:.2s;
+}
+.uinput:focus{border-color:var(--sea)}
+.ubtn{
+  background:var(--sea);color:var(--bg);border:none;
+  padding:8px 16px;border-radius:8px;cursor:pointer;
+  font-size:12px;font-weight:500;white-space:nowrap;transition:.2s;
+}
+.ubtn:hover{background:var(--sea2)}
+.conv-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px;background:var(--bg3);border-radius:10px;
+  margin-bottom:8px;cursor:pointer;transition:.2s;
+}
+.conv-row:hover{background:rgba(46,196,182,0.08)}
+
+/* KNOWLEDGE BASE */
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kc{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px}
+.kc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kc-title{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.ki{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.kta{
+  width:100%;height:185px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:9px;padding:11px 13px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:12.5px;resize:none;
+  outline:none;line-height:1.65;transition:.2s;
+}
+.kta:focus{border-color:var(--sea)}
+.ksave{
+  margin-top:9px;background:rgba(46,196,182,0.1);
+  border:1px solid rgba(46,196,182,0.25);color:var(--sea);
+  padding:7px 18px;border-radius:8px;cursor:pointer;
+  font-size:12px;font-weight:500;transition:.2s;
+}
+.ksave:hover{background:rgba(46,196,182,0.2)}
+.ksaved{font-size:11px;color:var(--success);margin-top:5px;display:none}
+
+/* CONVERSAZIONI */
+.conv-detail{display:grid;grid-template-columns:280px 1fr;gap:16px;height:calc(100vh - 56px - 56px)}
+.conv-sidebar{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow-y:auto;padding:12px}
+.conv-main{background:var(--bg2);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.ci{padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:3px;transition:.2s;border:1px solid transparent}
+.ci:hover{background:rgba(255,255,255,0.04)}
+.ci.on{background:rgba(46,196,182,0.08);border-color:rgba(46,196,182,0.2)}
+.ci-name{font-size:13px;font-weight:500}
+.ci-prev{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-time{font-size:10px;color:var(--muted);margin-top:3px}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.cm{display:flex;gap:8px;max-width:80%}
+.cm.user{align-self:flex-end;flex-direction:row-reverse}
+.cm.bot{align-self:flex-start}
+.cm-av{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+.cm.bot .cm-av{background:rgba(46,196,182,0.15)}
+.cm.user .cm-av{background:rgba(255,255,255,0.06)}
+.cm-bbl{padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.6}
+.cm.bot .cm-bbl{background:var(--bg3);border-bottom-left-radius:4px}
+.cm.user .cm-bbl{background:rgba(46,196,182,0.15);border-bottom-right-radius:4px}
+.cm-time{font-size:10px;color:var(--muted);margin-top:2px;padding:0 3px}
+.chat-reply{padding:14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.reply-inp{
+  flex:1;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:9px 13px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:13px;outline:none;
+  transition:.2s;resize:none;height:42px;
+}
+.reply-inp:focus{border-color:var(--sea)}
+.reply-btn{
+  background:var(--sea);color:var(--bg);border:none;
+  padding:0 16px;border-radius:10px;cursor:pointer;
+  font-size:13px;font-weight:500;transition:.2s;white-space:nowrap;
+}
+.reply-btn:hover{background:var(--sea2)}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--white);padding:12px 20px;border-radius:10px;
+  font-size:13px;z-index:1000;
+  transform:translateY(60px);opacity:0;transition:.3s;
+  box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+.toast.show{transform:translateY(0);opacity:1}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-box">
+    <div class="login-icon">🎩</div>
+    <div class="login-title">Pannello Staff</div>
+    <div class="login-sub">Accesso riservato al personale del resort</div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Accedi</button>
+    <div class="login-err" id="login-err">Password errata</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app" style="display:none">
+  <header class="topbar">
+    <div class="logo">
+      <div class="logo-mark">🌊</div>
+      <div class="logo-text">Resort <em>Staff Panel</em></div>
+    </div>
+    <nav class="tnav-wrap">
+      <button class="tnav on" onclick="gotoView('dash',this)">Dashboard</button>
+      <button class="tnav" onclick="gotoView('convs',this)">Conversazioni</button>
+      <button class="tnav" onclick="gotoView('kb',this)">Knowledge Base</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="badge" id="unans-badge">⚠ domande in attesa</div>
+      <button class="logout-btn" onclick="doLogout()">Esci</button>
+    </div>
+  </header>
+
+  <div class="views">
+
+    <!-- DASHBOARD -->
+    <div class="view on" id="view-dash">
+      <div class="page-title">Dashboard Resort</div>
+      <div class="stats">
+        <div class="sc"><div class="sc-label">Conversazioni Oggi</div><div class="sc-val" id="s-today">—</div><div class="sc-sub">ospiti attivi</div></div>
+        <div class="sc"><div class="sc-label">Totale nel DB</div><div class="sc-val" id="s-total">—</div><div class="sc-sub">conversazioni</div></div>
+        <div class="sc"><div class="sc-label">Senza Risposta</div><div class="sc-val" id="s-unans" style="color:var(--danger)">—</div><div class="sc-sub">richiedono attenzione</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Domande Senza Risposta
+          <span id="unans-count" style="color:var(--danger);font-size:12px"></span>
+        </div>
+        <div id="unans-list"><div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">✅ Nessuna domanda in attesa</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ultime Conversazioni</div>
+        <div id="recent-convs"><div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Caricamento...</div></div>
+      </div>
+    </div>
+
+    <!-- CONVERSAZIONI -->
+    <div class="view" id="view-convs">
+      <div class="page-title">Conversazioni</div>
+      <div class="conv-detail">
+        <div class="conv-sidebar" id="conv-sidebar">
+          <div style="font-size:12px;color:var(--muted);padding:8px">Caricamento...</div>
+        </div>
+        <div class="conv-main" id="conv-main">
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px">
+            Seleziona una conversazione
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KNOWLEDGE BASE -->
+    <div class="view" id="view-kb">
+      <div class="page-title">Knowledge Base</div>
+      <div class="kb-grid">
+        <div class="kc">
+          <div class="kc-head">
+            <div class="kc-title"><div class="ki" style="background:rgba(46,196,182,0.1)">🧖</div> Spa & Benessere</div>
+            <button class="ksave" onclick="saveKB('spa')">Salva</button>
+          </div>
+          <textarea class="kta" id="kb-spa"></textarea>
+          <div class="ksaved" id="ksaved-spa">✓ Salvato!</div>
+        </div>
+        <div class="kc">
+          <div class="kc-head">
+            <div class="kc-title"><div class="ki" style="background:rgba(200,169,110,0.1)">🍽️</div> Ristoranti & Bar</div>
+            <button class="ksave" onclick="saveKB('food')">Salva</button>
+          </div>
+          <textarea class="kta" id="kb-food"></textarea>
+          <div class="ksaved" id="ksaved-food">✓ Salvato!</div>
+        </div>
+        <div class="kc">
+          <div class="kc-head">
+            <div class="kc-title"><div class="ki" style="background:rgba(224,112,96,0.1)">🏖️</div> Spiaggia & Attività</div>
+            <button class="ksave" onclick="saveKB('beach')">Salva</button>
+          </div>
+          <textarea class="kta" id="kb-beach"></textarea>
+          <div class="ksaved" id="ksaved-beach">✓ Salvato!</div>
+        </div>
+        <div class="kc">
+          <div class="kc-head">
+            <div class="kc-title"><div class="ki" style="background:rgba(74,222,128,0.1)">🏨</div> Info Struttura</div>
+            <button class="ksave" onclick="saveKB('hotel')">Salva</button>
+          </div>
+          <textarea class="kta" id="kb-hotel"></textarea>
+          <div class="ksaved" id="ksaved-hotel">✓ Salvato!</div>
+        </div>
+        <div class="kc" style="grid-column:1/-1">
+          <div class="kc-head">
+            <div class="kc-title"><div class="ki" style="background:rgba(200,169,110,0.1)">🎯</div> Risposte Personalizzate Staff</div>
+            <button class="ksave" onclick="saveKB('custom')">Salva</button>
+          </div>
+          <textarea class="kta" id="kb-custom" style="height:110px"
+            placeholder="Aggiungi risposte personalizzate. Es:&#10;D: Dove posso noleggiare le bici?&#10;R: Il noleggio bici è disponibile presso il lido, interno 218."></textarea>
+          <div class="ksaved" id="ksaved-custom">✓ Salvato!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──
+// La password viene confrontata lato server tramite ADMIN_KEY
+// Per semplicità qui facciamo il confronto lato client con la stessa env variable
+// In produzione potresti fare un endpoint /api/auth
+const ADMIN_KEY_LOCAL = 'STAFF2025'; // ⚠️ Cambia questa con la tua password nel file
+
+let convs = [];
+let unanswered = [];
+let activeConvId = null;
+let adminKey = '';
+
+// ── LOGIN ──
+function doLogin() {
+  const pass = document.getElementById('login-pass').value;
+  // Tentiamo la verifica salvando la key e facendo una chiamata test
+  adminKey = pass;
+  fetch('/api/kb', {
+    headers: { 'x-admin-key': adminKey }
+  }).then(r => {
+    if(r.ok) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'grid';
+      init();
+    } else {
+      document.getElementById('login-err').style.display = 'block';
+    }
+  }).catch(() => {
+    // Se API non raggiungibile (es. dev locale), accetta comunque
+    if(pass === ADMIN_KEY_LOCAL) {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').style.display = 'grid';
+      init();
+    } else {
+      document.getElementById('login-err').style.display = 'block';
+    }
+  });
+}
+function doLogout() {
+  adminKey = '';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-pass').value = '';
+}
+
+// ── INIT ──
+async function init() {
+  await Promise.all([loadKB(), loadData()]);
+}
+
+async function loadKB() {
+  try {
+    const r = await fetch('/api/kb');
+    const rows = await r.json();
+    const defaults = {
+      spa: `SPA & BENESSERE\nOrari: 9:00 - 20:00 tutti i giorni\nTrattamenti: massaggi, fanghi, idromassaggio, sauna finlandese, bagno turco\nPrenotazione: obbligatoria - int. 210\nCentro fitness: 7:00 - 22:00`,
+      food: `RISTORANTI & BAR\nRistorante "Il Veliero": colazione 7:30-10:30, pranzo 12:30-14:30, cena 19:30-22:00\nBeach "La Duna": pranzo 12:00-15:30 (prenotazione)\nBar Piscina: 10:00-19:00\nRoof Bar "Tramonto": aperitivo 18:00-20:00\nRoom Service: 24h`,
+      beach: `SPIAGGIA & ATTIVITÀ\nSpiaggia privata: 200 mt dal resort\nOmbrelloni e lettini: inclusi (2 per camera)\nSport acquatici: windsurf, kayak, snorkeling\nMini Club (4-12 anni): 9:00-13:00 e 15:00-19:00\nAnimazione adulti: acqua gym, beach volley, yoga al tramonto`,
+      hotel: `INFORMAZIONI GENERALI\nCheck-in: dalle 15:00\nCheck-out: entro le 11:00\nWi-Fi: gratuito - password: RESORT2025\nParcheggio: coperto gratuito\nReception: 24h - interno 0`,
+      custom: ''
+    };
+    const kbData = {...defaults};
+    rows.forEach(row => { kbData[row.key] = row.value; });
+    Object.keys(kbData).forEach(k => {
+      const el = document.getElementById('kb-'+k);
+      if(el) el.value = kbData[k];
+    });
+  } catch(e) {}
+}
+
+async function loadData() {
+  try {
+    const [cr, ur] = await Promise.all([
+      fetch('/api/conversations').then(r=>r.json()),
+      fetch('/api/unanswered').then(r=>r.json())
+    ]);
+    convs = Array.isArray(cr) ? cr : [];
+    unanswered = Array.isArray(ur) ? ur : [];
+    updateDash();
+    renderConvSidebar();
+  } catch(e) {
+    convs = []; unanswered = [];
+    updateDash();
+  }
+}
+
+// ── NAVIGATION ──
+function gotoView(id, btn) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.tnav').forEach(b=>b.classList.remove('on'));
+  document.getElementById('view-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='dash') updateDash();
+  if(id==='convs') renderConvSidebar();
+}
+
+// ── DASHBOARD ──
+function updateDash() {
+  const today = new Date().toDateString();
+  document.getElementById('s-today').textContent = convs.filter(c=>new Date(c.created_at||c.createdAt).toDateString()===today).length;
+  document.getElementById('s-total').textContent = convs.length;
+  const pending = unanswered.filter(q=>!q.answered);
+  document.getElementById('s-unans').textContent = pending.length;
+  document.getElementById('unans-count').textContent = pending.length ? `(${pending.length})` : '';
+
+  const badge = document.getElementById('unans-badge');
+  badge.style.display = pending.length ? 'block' : 'none';
+  badge.textContent = `⚠ ${pending.length} domande in attesa`;
+
+  const ul = document.getElementById('unans-list');
+  if(!pending.length) {
+    ul.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">✅ Nessuna domanda in attesa</div>';
+  } else {
+    ul.innerHTML = pending.map((q,i) => `
+      <div class="uitem">
+        <div class="uq">❓ ${esc(q.question)}</div>
+        <div class="um">Ospite: ${esc(q.guest_name||'—')} · ${fmtTime(q.created_at||q.time)}</div>
+        <div class="uform">
+          <input class="uinput" id="uans-${i}" placeholder="Scrivi la risposta…">
+          <button class="ubtn" onclick="answerQ(${i})">Salva in KB</button>
+        </div>
+      </div>`).join('');
+  }
+
+  const rc = document.getElementById('recent-convs');
+  if(!convs.length) { rc.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Nessuna conversazione</div>'; return; }
+  rc.innerHTML = convs.slice(0,10).map(c => `
+    <div class="conv-row" onclick="openConvFromDash('${c.id}')">
+      <div>
+        <div style="font-size:13px;font-weight:500">${esc(c.guest_name||'Ospite')}${c.room?' · Camera '+c.room:''}</div>
+        <div style="font-size:11px;color:var(--muted)">${(c.messages||[]).length} messaggi · ${fmtTime(c.updated_at||c.updatedAt)}</div>
+      </div>
+      <span style="font-size:11px;color:var(--sea)">Apri →</span>
+    </div>`).join('');
+}
+
+async function answerQ(i) {
+  const pending = unanswered.filter(q=>!q.answered);
+  const q = pending[i];
+  const ans = document.getElementById('uans-'+i).value.trim();
+  if(!ans) return;
+
+  // Aggiorna nel DB
+  if(q.id) {
+    await fetch(`/api/unanswered?id=${q.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answer: ans })
+    });
+  }
+  q.answered = true;
+
+  // Aggiungi a KB custom
+  const kta = document.getElementById('kb-custom');
+  kta.value = (kta.value||'') + `\nD: ${q.question}\nR: ${ans}`;
+  await saveKB('custom');
+  updateDash();
+  toast('Risposta salvata nella knowledge base ✓');
+}
+
+// ── CONVERSAZIONI ──
+function renderConvSidebar() {
+  const sb = document.getElementById('conv-sidebar');
+  if(!convs.length) { sb.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px">Nessuna conversazione</div>'; return; }
+  sb.innerHTML = convs.map(c => `
+    <div class="ci ${c.id===activeConvId?'on':''}" onclick="openConv('${c.id}')">
+      <div class="ci-name">${esc(c.guest_name||'Ospite')}</div>
+      <div class="ci-prev">${((c.messages||[]).slice(-1)[0]?.text||'').substring(0,38)}</div>
+      <div class="ci-time">${fmtTime(c.updated_at||c.updatedAt)}</div>
+    </div>`).join('');
+}
+
+function openConv(id) {
+  activeConvId = id;
+  const c = convs.find(x=>x.id===id);
+  if(!c) return;
+  renderConvSidebar();
+  const main = document.getElementById('conv-main');
+  const msgs = (c.messages||[]).map(m => `
+    <div class="cm ${m.role==='user'?'user':'bot'}">
+      <div class="cm-av">${m.role==='bot'?'🤖':'💬'}</div>
+      <div>
+        <div class="cm-bbl">${esc(m.text||'').replace(/\n/g,'<br>')}</div>
+        <div class="cm-time">${fmtTime(m.time)}</div>
+      </div>
+    </div>`).join('');
+
+  main.innerHTML = `
+    <div style="padding:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:14px;font-weight:500">${esc(c.guest_name||'Ospite')}${c.room?' · Camera '+c.room:''}</div>
+        <div style="font-size:11px;color:var(--muted)">${(c.messages||[]).length} messaggi</div>
+      </div>
+      <button onclick="exportConv('${id}')" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:11px">⬇ Esporta</button>
+    </div>
+    <div class="chat-msgs" id="chat-msgs-area">${msgs}</div>
+    <div class="chat-reply">
+      <textarea class="reply-inp" id="reply-inp" placeholder="Risposta staff…" rows="1"></textarea>
+      <button class="reply-btn" onclick="staffReply('${id}')">Invia come Staff</button>
+    </div>`;
+
+  const area = document.getElementById('chat-msgs-area');
+  if(area) area.scrollTop = area.scrollHeight;
+}
+
+function openConvFromDash(id) {
+  gotoView('convs', document.querySelectorAll('.tnav')[1]);
+  setTimeout(()=>openConv(id), 50);
+}
+
+async function staffReply(convId) {
+  const inp = document.getElementById('reply-inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = '';
+
+  const c = convs.find(x=>x.id===convId);
+  if(!c) return;
+  c.messages = [...(c.messages||[]), { role:'master', text, time:Date.now() }];
+
+  await fetch('/api/conversations', {
+    method: 'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ id: convId, messages: c.messages, unanswered: false })
+  });
+
+  // Salva anche in KB custom
+  const lastUser = [...(c.messages||[])].reverse().find(m=>m.role==='user');
+  if(lastUser) {
+    const kta = document.getElementById('kb-custom');
+    kta.value = (kta.value||'') + `\nD: ${lastUser.text}\nR: ${text}`;
+    await saveKB('custom');
+  }
+  openConv(convId);
+  toast('Risposta staff inviata e salvata in KB ✓');
+}
+
+function exportConv(id) {
+  const c = convs.find(x=>x.id===id);
+  if(!c) return;
+  const txt = (c.messages||[]).map(m=>`[${fmtTime(m.time)}] ${m.role==='bot'?'AI':m.role==='master'?'STAFF':'OSPITE'}: ${m.text}`).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);
+  a.download=`chat-${c.guest_name||'ospite'}-${new Date().toLocaleDateString('it-IT')}.txt`;
+  a.click();
+}
+
+// ── KNOWLEDGE BASE ──
+async function saveKB(key) {
+  const val = document.getElementById('kb-'+key)?.value || '';
+  try {
+    await fetch('/api/kb', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-admin-key':adminKey},
+      body: JSON.stringify({ key, value: val })
+    });
+    const saved = document.getElementById('ksaved-'+key);
+    if(saved) { saved.style.display='block'; setTimeout(()=>saved.style.display='none',2000); }
+  } catch(e) { toast('Errore nel salvataggio'); }
+}
+
+// ── UTILS ──
+function fmtTime(ts) {
+  if(!ts) return '—';
+  const d = new Date(ts);
+  return isNaN(d) ? ts : d.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg) {
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>

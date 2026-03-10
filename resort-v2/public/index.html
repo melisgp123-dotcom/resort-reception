@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1628">
+<title>Resort · Assistente</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --ink:    #0a1628;
+  --ink2:   #112240;
+  --ink3:   #1a3358;
+  --sand:   #f5ede0;
+  --sand2:  #ede1d0;
+  --gold:   #c4a35a;
+  --gold2:  #e8c97a;
+  --sea:    #4db8b0;
+  --sea2:   #6dd4cc;
+  --white:  #fdfaf5;
+  --muted:  rgba(253,250,245,0.5);
+  --radius: 20px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* ── HEADER ── */
+.hdr {
+  flex-shrink: 0;
+  padding: 16px 20px 12px;
+  background: linear-gradient(180deg, var(--ink2) 0%, transparent 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+.hdr-logo {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(196,163,90,0.35);
+}
+.hdr-text { flex: 1; }
+.hdr-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px; font-weight: 400; letter-spacing: .5px;
+  line-height: 1.2;
+}
+.hdr-sub { font-size: 11px; color: var(--muted); letter-spacing: .3px; }
+.hdr-live {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--sea2);
+}
+.hdr-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sea2); box-shadow: 0 0 8px var(--sea2);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ── MESSAGES ── */
+.msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgba(77,184,176,0.06) 0%, transparent 60%),
+    var(--ink);
+}
+.msgs::-webkit-scrollbar { display: none; }
+
+/* welcome card */
+.welcome-card {
+  background: linear-gradient(135deg, rgba(196,163,90,0.12), rgba(77,184,176,0.08));
+  border: 1px solid rgba(196,163,90,0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 4px;
+  animation: fadeUp .5s ease;
+}
+.wc-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 400;
+  color: var(--gold2);
+  margin-bottom: 6px;
+}
+.wc-sub { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.wc-chips {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  margin-top: 14px;
+}
+.chip {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px; padding: 6px 13px;
+  font-size: 12px; color: var(--muted);
+  cursor: pointer; transition: all .2s;
+  white-space: nowrap;
+}
+.chip:hover, .chip:active {
+  border-color: var(--sea);
+  color: var(--sea2);
+  background: rgba(77,184,176,0.1);
+}
+
+/* messages */
+.msg { display: flex; gap: 8px; animation: fadeUp .3s ease; max-width: 86%; }
+.msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.msg.bot  { align-self: flex-start; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.av {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; margin-top: 2px;
+}
+.msg.bot .av  { background: rgba(77,184,176,0.15); }
+.msg.user .av { background: rgba(255,255,255,0.08); }
+
+.bbl {
+  padding: 11px 14px;
+  border-radius: 18px;
+  font-size: 14px; line-height: 1.65;
+  word-break: break-word;
+}
+.msg.bot .bbl {
+  background: var(--ink2);
+  border-bottom-left-radius: 5px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.msg.user .bbl {
+  background: linear-gradient(135deg, rgba(77,184,176,0.22), rgba(77,184,176,0.14));
+  border: 1px solid rgba(77,184,176,0.25);
+  border-bottom-right-radius: 5px;
+  color: var(--white);
+}
+.msg-time { font-size: 10px; color: var(--muted); margin-top: 3px; padding: 0 4px; }
+
+/* typing */
+.typing { display: flex; gap: 8px; align-self: flex-start; animation: fadeUp .3s ease; }
+.typing-bbl {
+  background: var(--ink2); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px; border-bottom-left-radius: 5px;
+  padding: 13px 16px; display: flex; gap: 5px; align-items: center;
+}
+.td { width: 6px; height: 6px; border-radius: 50%; background: var(--sea); animation: bounce 1.3s infinite; }
+.td:nth-child(2){animation-delay:.15s} .td:nth-child(3){animation-delay:.3s}
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+/* ── INPUT ── */
+.inp-wrap {
+  flex-shrink: 0;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(0deg, var(--ink2) 60%, transparent 100%);
+}
+.inp-row {
+  display: flex; gap: 10px; align-items: flex-end;
+  background: var(--ink3);
+  border-radius: 16px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: border-color .2s;
+}
+.inp-row:focus-within {
+  border-color: rgba(77,184,176,0.4);
+  box-shadow: 0 0 0 3px rgba(77,184,176,0.08);
+}
+.inp {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--white); font-family: 'DM Sans', sans-serif;
+  font-size: 14px; line-height: 1.5;
+  resize: none; max-height: 90px;
+  padding: 4px 0;
+}
+.inp::placeholder { color: var(--muted); }
+.send-btn {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--sea), var(--sea2));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink); transition: all .2s;
+}
+.send-btn:active { transform: scale(.93); }
+.send-btn svg { width: 15px; height: 15px; }
+.inp-hint {
+  text-align: center; font-size: 10px; color: var(--muted);
+  margin-top: 7px; letter-spacing: .3px;
+}
+
+/* ── LANG PILL ── */
+.lang-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(77,184,176,0.1); border: 1px solid rgba(77,184,176,0.2);
+  border-radius: 20px; padding: 2px 9px; font-size: 11px; color: var(--sea2);
+  margin-top: 4px; margin-left: 36px;
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-logo">🌊</div>
+  <div class="hdr-text">
+    <div class="hdr-name">Resort <em style="font-style:italic;color:var(--gold2)">Assistente</em></div>
+    <div class="hdr-sub">Reception virtuale — rispondo in qualsiasi lingua</div>
+  </div>
+  <div class="hdr-live"><div class="hdr-dot"></div>Online</div>
+</header>
+
+<div class="msgs" id="msgs">
+  <div class="welcome-card">
+    <div class="wc-title">Benvenuto / Welcome 🏖️</div>
+    <div class="wc-sub">Sono l'assistente virtuale del resort. Chiedimi orari, servizi, attività — rispondo nella tua lingua.<br><br><em style="color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:15px">Ask me anything in your language.</em></div>
+    <div class="wc-chips">
+      <div class="chip" onclick="quickSend(this.textContent)">🧖 Orari spa</div>
+      <div class="chip" onclick="quickSend(this.textContent)">🍳 Colazione</div>
+      <div class="chip" onclick="quickSend(this.textContent)">🏖️ Spiaggia</div>
+      <div class="chip" onclick="quickSend(this.textContent)">🍽️ Ristoranti</div>
+      <div class="chip" onclick="quickSend(this.textContent)">👶 Mini Club</div>
+      <div class="chip" onclick="quickSend('What time is checkout?')">🧳 Checkout</div>
+      <div class="chip" onclick="quickSend('Quelles activités sont disponibles?')">🎯 Activités</div>
+      <div class="chip" onclick="quickSend('Gibt es einen Shuttleservice?')">🚌 Shuttle</div>
+    </div>
+  </div>
+</div>
+
+<div class="inp-wrap">
+  <div class="inp-row">
+    <textarea class="inp" id="inp" rows="1"
+      placeholder="Scrivi qui… / Type here…"
+      onkeydown="handleKey(event)"
+      oninput="autoH(this)"></textarea>
+    <button class="send-btn" onclick="sendMsg()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+  <div class="inp-hint">🔒 Le conversazioni sono private</div>
+</div>
+
+<script>
+const API = ''; // Vercel stesso dominio
+let history = [];
+let kb = {};
+let sessionId = 'guest_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+// Carica KB all'avvio
+async function loadKB() {
+  try {
+    const r = await fetch('/api/kb');
+    const rows = await r.json();
+    rows.forEach(row => { kb[row.key] = row.value; });
+  } catch(e) {
+    // fallback silenzioso
+  }
+}
+loadKB();
+
+// Rileva lingua
+function detectLang(t) {
+  const p = {
+    '🇮🇹 IT': /\b(ciao|grazie|buon|prego|dove|quando|come|cosa|orario|camera|vorrei|c'è|ci sono|ho bisogno)\b/i,
+    '🇬🇧 EN': /\b(hello|hi|thank|good|where|when|how|what|time|room|please|is there|can i|do you)\b/i,
+    '🇫🇷 FR': /\b(bonjour|merci|salut|où|quand|comment|quoi|chambre|heure|est-ce|avez-vous|je voudrais)\b/i,
+    '🇩🇪 DE': /\b(hallo|danke|bitte|wo|wann|wie|was|zimmer|uhr|gibt es|ich möchte|haben sie)\b/i,
+    '🇪🇸 ES': /\b(hola|gracias|dónde|cuándo|cómo|qué|habitación|hay|quisiera|tienen)\b/i,
+    '🇷🇺 RU': /[\u0400-\u04FF]{3,}/,
+    '🇨🇳 CN': /[\u4e00-\u9fff]{2,}/,
+    '🇯🇵 JP': /[\u3040-\u30ff]{2,}/,
+    '🇵🇱 PL': /\b(cześć|dzień|dziękuję|gdzie|kiedy|jak|co|pokój|proszę)\b/i,
+    '🇳🇱 NL': /\b(hallo|dank|waar|wanneer|hoe|wat|kamer|heeft u)\b/i,
+  };
+  for(const [l,r] of Object.entries(p)) if(r.test(t)) return l;
+  return '🌐';
+}
+
+function fmtTime() {
+  return new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+}
+
+function addMsg(role, text, lang) {
+  const area = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const av = role === 'bot' ? '🤖' : '💬';
+  div.innerHTML = `
+    <div class="av">${av}</div>
+    <div>
+      <div class="bbl">${text.replace(/\n/g,'<br>')}</div>
+      <div class="msg-time">${fmtTime()}</div>
+    </div>`;
+  area.appendChild(div);
+  if(lang && role==='user') {
+    const pill = document.createElement('div');
+    pill.className = 'lang-pill';
+    pill.textContent = lang;
+    area.appendChild(pill);
+  }
+  area.scrollTop = area.scrollHeight;
+}
+
+function showTyping() {
+  const area = document.getElementById('msgs');
+  const div = document.createElement('div');
+  div.className = 'typing'; div.id = 'typing';
+  div.innerHTML = '<div class="av">🤖</div><div class="typing-bbl"><div class="td"></div><div class="td"></div><div class="td"></div></div>';
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('inp');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = ''; inp.style.height = '';
+
+  const lang = detectLang(text);
+  addMsg('user', text, lang);
+  history.push({ role:'user', content: text });
+  showTyping();
+
+  // Build system prompt from KB
+  const kbText = Object.values(kb).filter(Boolean).join('\n\n') ||
+    'Sei l\'assistente di un resort di lusso. Non hai ancora informazioni specifiche sulla struttura, invita l\'ospite a contattare la reception (int. 0).';
+
+  const system = `Sei l'assistente virtuale della reception di un resort di lusso con spa, ristoranti, animazione e spiaggia privata.
+
+REGOLE FONDAMENTALI:
+1. Rispondi SEMPRE nella stessa lingua del messaggio dell'ospite — se scrive in inglese rispondi in inglese, in francese in francese, ecc.
+2. Sii caldo, professionale e conciso (max 3-4 frasi per risposta)
+3. Usa SOLO le informazioni dalla knowledge base qui sotto
+4. Se l'informazione non è disponibile, rispondi cortesemente che non hai quella specifica informazione e invita a contattare la reception (int. 0) — inizia la tua risposta con "DOMANDA_SENZA_RISPOSTA:" in questo caso
+5. Non inventare mai orari, prezzi o servizi non presenti nella knowledge base
+6. Usa emoji con parsimonia per un tono caldo ma professionale
+
+KNOWLEDGE BASE:
+${kbText}`;
+
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history.slice(-10), system })
+    });
+    const data = await r.json();
+    document.getElementById('typing')?.remove();
+
+    const reply = data.text || 'Mi dispiace, si è verificato un errore. Contatta la reception (int. 0).';
+    const unanswered = reply.startsWith('DOMANDA_SENZA_RISPOSTA:');
+    const cleanReply = unanswered ? reply.replace('DOMANDA_SENZA_RISPOSTA:','').trim() : reply;
+
+    addMsg('bot', cleanReply);
+    history.push({ role:'assistant', content: cleanReply });
+
+    // Salva conversazione e segnala domanda senza risposta
+    saveSession(text, cleanReply, unanswered);
+
+  } catch(e) {
+    document.getElementById('typing')?.remove();
+    addMsg('bot', 'Si è verificato un errore. Per assistenza chiama la reception (interno 0).');
+  }
+}
+
+async function saveSession(question, answer, unanswered) {
+  try {
+    // Salva/aggiorna conversazione
+    await fetch('/api/conversations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: window._convId || null,
+        guest_name: 'Ospite',
+        room: '',
+        messages: history.map((m,i) => ({
+          role: m.role === 'user' ? 'user' : 'bot',
+          text: m.content,
+          time: Date.now()
+        })),
+        unanswered
+      })
+    }).then(r=>r.json()).then(d => {
+      if(d.id) window._convId = d.id;
+    });
+
+    // Segnala domanda senza risposta
+    if(unanswered) {
+      await fetch('/api/unanswered', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          guest_name: 'Ospite (QR)',
+          conv_id: window._convId || sessionId,
+          answered: false
+        })
+      });
+    }
+  } catch(e) { /* silenzioso */ }
+}
+
+function quickSend(text) {
+  document.getElementById('inp').value = text;
+  sendMsg();
+}
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+function autoH(el) { el.style.height=''; el.style.height=Math.min(el.scrollHeight,90)+'px'; }
+</script>
+</body>
+</html>
